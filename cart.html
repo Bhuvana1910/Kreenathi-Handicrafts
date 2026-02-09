@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cart - KREENATHI HANDICRAFTS</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css"
+  />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1em;
+    }
+    th,
+    td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    img {
+      max-width: 80px;
+      height: auto;
+    }
+    input[type='number'] {
+      width: 60px;
+    }
+    button.remove-btn {
+      background: none;
+      border: none;
+      color: #c00;
+      font-size: 1.5em;
+      cursor: pointer;
+    }
+    .totals {
+      max-width: 400px;
+      margin-left: auto;
+      font-size: 1.2em;
+    }
+    .totals td {
+      text-align: right;
+      padding: 5px 10px;
+      border: none;
+    }
+    .totals tr.total-row td {
+      font-weight: bold;
+      font-size: 1.3em;
+      border-top: 2px solid #000;
+    }
+  </style>
+</head>
+<body>
+  <h1>Your Shopping Cart</h1>
+
+  <table id="cart-items">
+    <thead>
+      <tr>
+        <th>Remove</th>
+        <th>Image</th>
+        <th>Product</th>
+        <th>Price (₹)</th>
+        <th>Quantity</th>
+        <th>Subtotal (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr>
+      <td>Cart Subtotal:</td>
+      <td>₹ <span id="subtotal-amount">0.00</span></td>
+    </tr>
+    <tr>
+      <td>Shipping:</td>
+      <td>Free</td>
+    </tr>
+    <tr class="total-row">
+      <td>Total:</td>
+      <td>₹ <span id="total-amount">0.00</span></td>
+    </tr>
+  </table>
+
+  <script>
+    function loadCart() {
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const tbody = document.querySelector("#cart-items tbody");
+      tbody.innerHTML = "";
+
+      if (cart.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="6">Your cart is empty.</td></tr>';
+        document.getElementById("subtotal-amount").textContent = "0.00";
+        document.getElementById("total-amount").textContent = "0.00";
+        return;
+      }
+
+      let subtotal = 0;
+      cart.forEach((item, index) => {
+        const row = document.createElement("tr");
+
+       
+        const removeCell = document.createElement("td");
+        const removeBtn = document.createElement("button");
+        removeBtn.classList.add("remove-btn");
+        removeBtn.innerHTML = "&times;";
+        removeBtn.title = "Remove item";
+        removeBtn.addEventListener("click", () => {
+          cart.splice(index, 1);
+          localStorage.setItem("cart", JSON.stringify(cart));
+          loadCart();
+        });
+        removeCell.appendChild(removeBtn);
+        row.appendChild(removeCell);
+
+       
+        const imgCell = document.createElement("td");
+        const img = document.createElement("img");
+        img.src = item.imageSrc;
+        img.alt = item.name;
+        imgCell.appendChild(img);
+        row.appendChild(imgCell);
+
+       
+        const nameCell = document.createElement("td");
+        nameCell.textContent = `${item.name} (${item.color})`;
+        row.appendChild(nameCell);
+
+        
+        const priceCell = document.createElement("td");
+        priceCell.textContent = item.price.toFixed(2);
+        row.appendChild(priceCell);
+
+    
+        const qtyCell = document.createElement("td");
+        const qtyInput = document.createElement("input");
+        qtyInput.type = "number";
+        qtyInput.min = "1";
+        qtyInput.value = item.quantity;
+        qtyInput.addEventListener("change", () => {
+          let newQty = parseInt(qtyInput.value);
+          if (isNaN(newQty) || newQty < 1) {
+            newQty = 1;
+            qtyInput.value = newQty;
+          }
+          cart[index].quantity = newQty;
+          localStorage.setItem("cart", JSON.stringify(cart));
+          loadCart();
+        });
+        qtyCell.appendChild(qtyInput);
+        row.appendChild(qtyCell);
+
+    
+        const subtotalCell = document.createElement("td");
+        const itemSubtotal = item.price * item.quantity;
+        subtotalCell.textContent = itemSubtotal.toFixed(2);
+        row.appendChild(subtotalCell);
+
+        tbody.appendChild(row);
+
+        subtotal += itemSubtotal;
+      });
+
+      
+      document.getElementById("subtotal-amount").textContent = subtotal.toFixed(2);
+      document.getElementById("total-amount").textContent = subtotal.toFixed(2);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadCart();
+    });
+  </script>
+</body>
+</html>
